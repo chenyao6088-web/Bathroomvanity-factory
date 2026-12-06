@@ -1260,5 +1260,84 @@
             window.open(url, '_blank');
         }
     </script>
+    <!-- Products Auto Pagination (每页9款产品自动分页) -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // 1. 自动找到包含产品卡片的网格容器
+  const firstCard = document.querySelector('img[alt^="Model "]')?.closest('.bg-white.rounded-2xl');
+  if (!firstCard) return;
+  const grid = firstCard.parentElement;
+  const cards = Array.from(grid.children).filter(el => el.classList.contains('bg-white'));
+
+  const perPage = 9; // 每页显示 9 款（3列×3行），如需改成 6 或 12 可直接改这里
+  const totalPages = Math.ceil(cards.length / perPage);
+  if (totalPages <= 1) return;
+
+  let currentPage = 1;
+
+  // 2. 创建底部分页按钮栏
+  const nav = document.createElement('div');
+  nav.className = 'flex flex-wrap items-center justify-center gap-2 mt-12';
+  grid.parentElement.appendChild(nav);
+
+  function renderPage(page, scroll = false) {
+    currentPage = page;
+    const start = (page - 1) * perPage;
+    const end = start + perPage;
+
+    cards.forEach((card, index) => {
+      card.style.display = (index >= start && index < end) ? '' : 'none';
+    });
+
+    nav.innerHTML = '';
+
+    // 上一页按钮
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.textContent = '← Prev';
+    prevBtn.disabled = currentPage === 1;
+    prevBtn.className = `px-4 py-2 rounded-lg text-sm font-semibold border transition ${
+      currentPage === 1
+        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+        : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600'
+    }`;
+    prevBtn.onclick = () => renderPage(currentPage - 1, true);
+    nav.appendChild(prevBtn);
+
+    // 数字页码按钮 (1, 2, 3...)
+    for (let i = 1; i <= totalPages; i++) {
+      const pageBtn = document.createElement('button');
+      pageBtn.type = 'button';
+      pageBtn.textContent = i;
+      pageBtn.className = `w-10 h-10 rounded-lg text-sm font-bold border transition ${
+        i === currentPage
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-50 hover:border-emerald-500'
+      }`;
+      pageBtn.onclick = () => renderPage(i, true);
+      nav.appendChild(pageBtn);
+    }
+
+    // 下一页按钮
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.textContent = 'Next →';
+    nextBtn.disabled = currentPage === totalPages;
+    nextBtn.className = `px-4 py-2 rounded-lg text-sm font-semibold border transition ${
+      currentPage === totalPages
+        ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+        : 'bg-white text-slate-700 border-slate-300 hover:bg-emerald-600 hover:text-white hover:border-emerald-600'
+    }`;
+    nextBtn.onclick = () => renderPage(currentPage + 1, true);
+    nav.appendChild(nextBtn);
+
+    if (scroll) {
+      grid.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  renderPage(1, false);
+});
+</script>
 </body>
 </html>
